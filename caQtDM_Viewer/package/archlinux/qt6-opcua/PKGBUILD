@@ -2,7 +2,7 @@
 # Contributor: Vaclav Kubernat <sir.venceslas@gmail.com> (maintainer of qt5 version)
 
 pkgname=qt6-opcua
-pkgver=6.11.2
+pkgver=6.12.1
 pkgrel=1
 pkgdesc='Qt 6 wrapper for existing OPC UA stacks'
 arch=('x86_64' 'aarch64')
@@ -12,8 +12,14 @@ depends=('qt6-base' 'openssl')
 makedepends=('git' 'cmake' 'ninja' 'qt6-declarative')
 groups=('qt6')
 _pkgfqn=qtopcua
-source=("https://github.com/qt/$_pkgfqn/archive/refs/tags/v$pkgver.tar.gz")
-sha256sums=('2e4899113dd54107f13821f9cfcfdde0ea43a79878454c2f4519c785c8f8050c')
+source=("https://github.com/qt/$_pkgfqn/archive/refs/tags/v$pkgver.tar.gz"
+        'openssl-4-compat.patch')
+sha256sums=('4fcd23dc6c7dcceee06f1ef40d3ea79d9f85fde8b489279c8b4ef393c4b9f8e2'
+            '0a244ab47551ac75de85378fa5887b49fd89e4bb51be6758eb40e17e79ca1579')
+
+prepare() {
+  patch -d "$_pkgfqn-$pkgver" -Np1 -i "$srcdir/openssl-4-compat.patch"
+}
 
 build() {
   cmake -B build -S "$_pkgfqn-$pkgver" -G Ninja \
