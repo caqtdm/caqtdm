@@ -103,7 +103,7 @@
 
      ~FileOpenWindow();
      QMainWindow *loadMainWindow(const QPoint &position, const QString &fileS, const QString &macroS, const QString &resizeS,
-                                         const bool &printexit, const bool &moveit, const bool &centerwindow, bool reloading = false);
+                                         const bool &printexit, const bool &moveit, const bool &centerwindow);
      bool isRunning();
      bool sendMessage(const QString &message);
      void fillPVtable(int &countPV, int &countnotConnected, int &countDisplayed);

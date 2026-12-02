@@ -1169,7 +1169,13 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
            QString macroS = row.macro;
            QString resizeS = row.resize;
 
-           loadMainWindow(position, fileS, macroS, resizeS, false, true, false, true);
+#ifdef WEB
+           setProperty("reloading", true);
+#endif
+           loadMainWindow(position, fileS, macroS, resizeS, false, true, false);
+#ifdef WEB
+           setProperty("reloading", false);
+#endif
         }
         reloadList.clear();
     }
@@ -1219,7 +1225,7 @@ void FileOpenWindow::onReloadTimeout()
  * here we will load our display window
  */
 QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QString &fileS, const QString &macroS, const QString &resizeS,
-                                    const bool &printexit, const bool &moveit, const bool &centerwindow, bool reloading)
+                                    const bool &printexit, const bool &moveit, const bool &centerwindow)
 {
     char *asc;
     bool willprint = printexit;
@@ -1281,8 +1287,6 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
 #ifdef WEB
     // CaQtDM_Lib initially uses the loaded panel size as its window minimum.
     const QSize panelSize = mainWindow->centralWidget() ? mainWindow->minimumSize() : QSize();
-#else
-    Q_UNUSED(reloading);
 #endif
 
     // center the window if requested (only for windows)
@@ -1387,7 +1391,7 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
 #else
             adjustWindowSize();
 #endif
-        } else if (reloading && CaQtDM_Lib::noVncPlugin && !panelSize.isEmpty()
+        } else if (property("reloading").toBool() && CaQtDM_Lib::noVncPlugin && !panelSize.isEmpty()
                    && fileS.endsWith(QLatin1String(".ui"))
                    && !mainWindow->property("open_as_popupwindow").toBool()) {
             const QString panelPath = QFileInfo(fileS).canonicalFilePath();
