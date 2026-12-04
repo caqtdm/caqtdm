@@ -1114,7 +1114,8 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
         if (printIt <= 2 && timeout++ <= 4) return;
 
         const QString output = QStringLiteral("caQtDM.ps");
-        const bool printed = panel->printPS(output);
+        const bool landscape = OptionList.value(QStringLiteral("printOrientation")) == QLatin1String("landscape");
+        const bool printed = panel->printPS(output, landscape);
         if (printed) {
             qCInfo(fileOpenWindowLog) << "Printed panel to" << output;
         } else {

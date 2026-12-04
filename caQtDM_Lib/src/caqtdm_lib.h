@@ -272,14 +272,14 @@ public:
 #endif
     }
 
-    bool printPS(const QString &filename)
+    bool printPS(const QString &filename, bool landscape = false)
     {
 #ifndef MOBILE
         QPrinter printer;
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        printer.setOrientation(QPrinter::Portrait);
+        printer.setOrientation(landscape ? QPrinter::Landscape : QPrinter::Portrait);
 #else
-        printer.setPageOrientation( QPageLayout::Portrait);
+        printer.setPageOrientation(landscape ? QPageLayout::Landscape : QPageLayout::Portrait);
 #endif
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
         printer.setOutputFormat(QPrinter::PostScriptFormat);
@@ -292,6 +292,7 @@ public:
         return print2Painter(&printer) && QFileInfo(filename).size() > 0;
 #else
         Q_UNUSED(filename);
+        Q_UNUSED(landscape);
         return false;
 #endif
     }

@@ -3031,6 +3031,7 @@ option                                    meaning
                                           :ref:`network-configuration-file`
 ``-print``                                writes ``caQtDM.ps`` in the working directory
                                           and exits with 0 on success or 1 on error
+``-landscape``, ``-portrait``               sets the page orientation for ``-print`` (portrait by default)
 ``-savetoimage``                          will save image file and exit
 ``-cs defaultcontrolsystempluginname``    will override the default epics3 datasource
 ``-option "xxx=aaa,yyy=bbb, ..."``        e.g. -option "updatetype=direct" will set the updatetype to Direct

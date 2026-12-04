@@ -295,6 +295,7 @@ int main(int argc, char *argv[])
                    "  [-dg [<width>x<height>][+<xoffset>-<yoffset>] specifies the geometry (location and size) of the synoptic display\n"
                    "  [-httpconfig] will display a network configuration screen at startup\n"
                    "  [-print] writes caQtDM.ps and exits with 0 on success or 1 on error\n"
+                   "  [-landscape | -portrait] sets the page orientation for -print (default: portrait)\n"
                    "  [-savetoimage] will save image file and exit\n"
                    "  [-noResize] will prevent resizing\n"
                    "  [-cs defaultcontrolsystempluginname] will override the default epics3 datasource\n"
@@ -321,6 +322,10 @@ int main(int argc, char *argv[])
              printscreen = true;
              minimize = true;
              resizing = false;
+        } else if (!strcmp(argv[in], "-landscape")) {
+            options.insert(QStringLiteral("printOrientation"), QStringLiteral("landscape"));
+        } else if (!strcmp(argv[in], "-portrait")) {
+            options.insert(QStringLiteral("printOrientation"), QStringLiteral("portrait"));
         } else if(!strcmp(argv[in], "-savetoimage")) {
             savetoimage = true;
             minimize = true;
