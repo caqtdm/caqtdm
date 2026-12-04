@@ -61,6 +61,7 @@
 #include <QFileDialog>
 #ifndef MOBILE
 #include <QPrinter>
+#include <QFileInfo>
 #include <QPrintDialog>
 #endif
 #include <cahmiconfigtransferitem.h>
@@ -271,26 +272,27 @@ public:
 #endif
     }
 
-    void printPS(QString filename)
+    bool printPS(const QString &filename)
     {
 #ifndef MOBILE
-        QPrinter *printer = new QPrinter;
+        QPrinter printer;
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        printer->setOrientation(QPrinter::Portrait);
+        printer.setOrientation(QPrinter::Portrait);
 #else
-        printer->setPageOrientation( QPageLayout::Portrait);
+        printer.setPageOrientation( QPageLayout::Portrait);
 #endif
 #if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-        printer->setOutputFormat(QPrinter::PostScriptFormat);
+        printer.setOutputFormat(QPrinter::PostScriptFormat);
 #else
-        printer->setOutputFormat(QPrinter::NativeFormat);
+        printer.setOutputFormat(QPrinter::NativeFormat);
         printf("caQtDM_Lib -- seems that postscript is not supported any more in Qt5\n");
 #endif
-        printer->setResolution(300);
-        printer->setOutputFileName(filename);
-        print2Painter(printer);
+        printer.setResolution(300);
+        printer.setOutputFileName(filename);
+        return print2Painter(&printer) && QFileInfo(filename).size() > 0;
 #else
         Q_UNUSED(filename);
+        return false;
 #endif
     }
 
@@ -354,9 +356,10 @@ public:
 #endif
 
 #ifndef MOBILE
-    void print2Painter(QPrinter *printer)
+    bool print2Painter(QPrinter *printer)
     {
-        QPainter painter(printer);
+        QPainter painter;
+        if (!painter.begin(printer)) return false;
         QFont font = painter.font();
         font.setPointSizeF(12);
         painter.setFont(font);
@@ -380,13 +383,15 @@ public:
 #else
         const QPixmap panel = grab();
 #endif
-        if (body.isEmpty() || panel.isNull()) return;
+        if (body.isEmpty() || panel.isNull()) return false;
 
         QSizeF panelSize = panel.size();
         panelSize.scale(body.size(), Qt::KeepAspectRatio);
         QRectF target(QPointF(0, 0), panelSize);
         target.moveCenter(body.center());
         painter.drawPixmap(target, panel, QRectF(panel.rect()));
+        return painter.end() && printer->printerState() != QPrinter::Error
+               && printer->printerState() != QPrinter::Aborted;
     }
 #endif
 

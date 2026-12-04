@@ -294,7 +294,7 @@ int main(int argc, char *argv[])
                    "  [-macrodefs filename] will load macro definitions from file\n"
                    "  [-dg [<width>x<height>][+<xoffset>-<yoffset>] specifies the geometry (location and size) of the synoptic display\n"
                    "  [-httpconfig] will display a network configuration screen at startup\n"
-                   "  [-print] will print file and exit\n"
+                   "  [-print] writes caQtDM.ps and exits with 0 on success or 1 on error\n"
                    "  [-savetoimage] will save image file and exit\n"
                    "  [-noResize] will prevent resizing\n"
                    "  [-cs defaultcontrolsystempluginname] will override the default epics3 datasource\n"

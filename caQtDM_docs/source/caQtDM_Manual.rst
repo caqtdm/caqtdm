@@ -3029,7 +3029,8 @@ option                                    meaning
 ``-dg [xpos[xypos]][+xoffset[+yoffsets]`` specifies the geometry (location and size) of the synoptic display
 ``-httpconfig``                           will display a network configuration screen at startup, see
                                           :ref:`network-configuration-file`
-``-print``                                print file and exit
+``-print``                                writes ``caQtDM.ps`` in the working directory
+                                          and exits with 0 on success or 1 on error
 ``-savetoimage``                          will save image file and exit
 ``-cs defaultcontrolsystempluginname``    will override the default epics3 datasource
 ``-option "xxx=aaa,yyy=bbb, ..."``        e.g. -option "updatetype=direct" will set the updatetype to Direct

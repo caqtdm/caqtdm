@@ -1096,33 +1096,32 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
         statusBar()->showMessage(msg);
     }
     QString filename_save=qgetenv("CAQTDM_SCREENSHOT_NAME");
-    // we wanted a print, do it when acquired, then exit
-    if(printandexit) {
-        if(countPV > 0 && countNotConnected == 0) {
-            if(this->findChildren<CaQtDM_Lib *>().count() == 1) {
-                CaQtDM_Lib * widget = this->findChild<CaQtDM_Lib *>();
-                if(countDisplayed > 0 && countDisplayed == countPV) {
-                    printIt++;
-                    if(printIt > 2) {
-                        widget->printPS("caQtDM.ps");
-                        qCInfo(fileOpenWindowLog) << "caQtDM -- file has been printed to caQtDM.ps";
-                        QCoreApplication::exit(1);
-                        return;
-                    }
-                }
-            }
-        }
-        if(timeout++ > 4) {    // seems we did not get everything
-            if (this!=Q_NULLPTR) {
-              CaQtDM_Lib * widget = this->findChild<CaQtDM_Lib *>();
-              if (widget!=Q_NULLPTR) widget->printPS("caQtDM.ps");
-              qCWarning(fileOpenWindowLog) << "caQtDM -- file has been printed to caQtDM.ps, probably with errors";
-            }else{
-              qCCritical(fileOpenWindowLog) << "caQtDM -- no panel was loaded, nothing o print!";
+    if (printandexit) {
+        CaQtDM_Lib *panel = findChild<CaQtDM_Lib *>();
+        if (!panel || !panel->getMyWidget()) {
+            if (lastFile.isEmpty()) {
+                qCCritical(fileOpenWindowLog) << "-print requires a panel filename or UI data on stdin";
+            } else {
+                qCCritical(fileOpenWindowLog) << "Could not load a panel for -print:" << lastFile;
             }
             QCoreApplication::exit(1);
             return;
         }
+
+        const bool ready = countPV > 0 && countNotConnected == 0 && countDisplayed == countPV
+                           && findChildren<CaQtDM_Lib *>().count() == 1;
+        if (ready) ++printIt;
+        if (printIt <= 2 && timeout++ <= 4) return;
+
+        const QString output = QStringLiteral("caQtDM.ps");
+        const bool printed = panel->printPS(output);
+        if (printed) {
+            qCInfo(fileOpenWindowLog) << "Printed panel to" << output;
+        } else {
+            qCCritical(fileOpenWindowLog) << "Could not print panel to" << output;
+        }
+        QCoreApplication::exit(printed ? 0 : 1);
+        return;
     }
     QVariant var = this->property("savetoimage");
     if(!var.isNull()) {
@@ -1230,6 +1229,10 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
     QElapsedTimer timer;
     timer.start();
     CaQtDM_Lib *newWindow =  new CaQtDM_Lib(this, fileS, macroS, mutexKnobData, interfaces, messageWindow, willprint, Q_NULLPTR, OptionList);
+    if (!newWindow->getMyWidget()) {
+        mutexKnobData->setSuppressUpdates(false);
+        return Q_NULLPTR;
+    }
     QString message = "Loading of window took: " + QString::number(timer.elapsed()) + " milliseconds";
     messageWindow->postMsgEvent(QtInfoMsg, (char*)qasc(message));
 
@@ -1682,16 +1685,16 @@ void FileOpenWindow::Callback_OpenNewFile(const QString& inputFile, const QStrin
     // open file
     searchFile *s = new searchFile(FileName);
     QString fileNameFound = s->findFile();
-    if(fileNameFound.isNull()) {
+    if(fileNameFound.isNull() && !printandexit) {
         QString message = inputFile;
         message.append(" does not exist");
         QTDMMessageBox *m = new QTDMMessageBox(QMessageBox::Warning, "file open error", message, ":/caQtDM-logos.png", QMessageBox::Close, this, Qt::Dialog| Qt::Popup, true);
         m->show();
-    } else {
+    } else if (!fileNameFound.isNull()) {
         qCDebug(fileOpenWindowLog) << "file" << fileNameFound << "will be loaded" << "macro=" << macroString;
         QPoint position(0,0);
         QMainWindow *mainWindow = loadMainWindow(position, fileNameFound, macroString, resizeString, printandexit, false, (geometry == ""));//if geometry is empty center window (for windows)
-        if(geometry != "") {
+        if (mainWindow && !geometry.isEmpty()) {
             parse_and_set_Geometry(mainWindow, geometry);
         }
     }
