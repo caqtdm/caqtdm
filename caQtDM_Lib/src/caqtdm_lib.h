@@ -357,49 +357,36 @@ public:
     void print2Painter(QPrinter *printer)
     {
         QPainter painter(printer);
-        QFont qfont = painter.font();
-        qfont.setPointSizeF(12);
-        painter.setFont(qfont);
-        QFontMetrics fm(qfont);
-        QFont thisFont = this->font();
-        thisFont.setPointSizeF(12);
-        QFontMetrics ft(thisFont);
-
-        painter.save();
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        double xscale = printer->pageRect().width()/double(this->width());
-        double yscale = printer->pageRect().height()/double(this->height() + ft.lineSpacing());
-        double scale = qMin(xscale, yscale);
-        painter.translate(printer->paperRect().x() + printer->pageRect().width()/2,
-                          printer->paperRect().y() + printer->pageRect().height()/2);
-#else
-        QRectF pageSize=printer->pageLayout().fullRect();
-        double xscale = pageSize.width()/double(this->width());
-        double yscale = pageSize.height()/double(this->height() + ft.lineSpacing());
-        double scale = qMin(xscale, yscale);
-        painter.translate(pageSize.x() + pageSize.width()/2,
-                          pageSize.y() + pageSize.height()/2);
-
-#endif
-        painter.scale(scale, scale);
-        painter.translate(-width()/2, -height()/2 + ft.lineSpacing());
+        QFont font = painter.font();
+        font.setPointSizeF(12);
+        painter.setFont(font);
+        const QFontMetrics metrics = painter.fontMetrics();
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        QPixmap pm = QPixmap::grabWidget(this);
+        const QSizeF pageSize = printer->pageRect(QPrinter::DevicePixel).size();
 #else
-        QPixmap pm = this->grab();
+        const QSizeF pageSize = printer->pageLayout().paintRectPixels(printer->resolution()).size();
 #endif
 
-        painter.drawPixmap(0, 0, pm);
+        const QString heading = QDate::currentDate().toString("yyyy-MM-dd")
+                                + " " + QTime::currentTime().toString("hh:mm:ss") + ", " + thisFileShort;
+        painter.drawText(QPointF(0, metrics.ascent()), heading);
+        painter.drawText(QPointF(0, metrics.ascent() + metrics.lineSpacing()), thisFileFull);
 
-        painter.restore();
+        // The printer painter's origin is already at the printable area's top left.
+        const QRectF body = QRectF(QPointF(0, 0), pageSize).adjusted(0, 2 * metrics.lineSpacing(), 0, 0);
+#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
+        const QPixmap panel = QPixmap::grabWidget(this);
+#else
+        const QPixmap panel = grab();
+#endif
+        if (body.isEmpty() || panel.isNull()) return;
 
-        QString text = QDate::currentDate().toString("yyyy-MM-dd");
-        text += " " + QTime::currentTime().toString("hh:mm:ss");
-        text += ", " + this->thisFileShort;
-
-        painter.drawText(0, 0, text);
-        painter.drawText(0, fm.height() + fm.descent(), this->thisFileFull);
+        QSizeF panelSize = panel.size();
+        panelSize.scale(body.size(), Qt::KeepAspectRatio);
+        QRectF target(QPointF(0, 0), panelSize);
+        target.moveCenter(body.center());
+        painter.drawPixmap(target, panel, QRectF(panel.rect()));
     }
 #endif
 
