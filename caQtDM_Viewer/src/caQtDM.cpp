@@ -295,7 +295,7 @@ int main(int argc, char *argv[])
                    "  [-dg [<width>x<height>][+<xoffset>-<yoffset>] specifies the geometry (location and size) of the synoptic display\n"
                    "  [-httpconfig] will display a network configuration screen at startup\n"
                    "  [-print] will print file and exit\n"
-                   "  [-savetoimage] will save image file and exit\n"
+                   "  [-savetoimage] saves a PNG and exits with 0 on success or 1 on error\n"
                    "  [-noResize] will prevent resizing\n"
                    "  [-cs defaultcontrolsystempluginname] will override the default epics3 datasource\n"
                    "  [-option \"xxx=aaa,yyy=bbb, ...\"] various options,\n"

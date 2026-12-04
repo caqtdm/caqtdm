@@ -1095,9 +1095,9 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
         }
         statusBar()->showMessage(msg);
     }
-    QString filename_save=qgetenv("CAQTDM_SCREENSHOT_NAME");
+    const bool saveToImage = property("savetoimage").toBool();
     // we wanted a print, do it when acquired, then exit
-    if(printandexit) {
+    if(printandexit && !saveToImage) {
         if(countPV > 0 && countNotConnected == 0) {
             if(this->findChildren<CaQtDM_Lib *>().count() == 1) {
                 CaQtDM_Lib * widget = this->findChild<CaQtDM_Lib *>();
@@ -1124,41 +1124,36 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
             exit(1);
         }
     }
-    QVariant var = this->property("savetoimage");
-    if(!var.isNull()) {
-        bool savetoimage = var.toBool();
-        if (savetoimage){
-            QString name="caQtDM";
-            if (!filename_save.isEmpty()){
-                name=filename_save;
+    if (saveToImage) {
+        CaQtDM_Lib *panel = findChild<CaQtDM_Lib *>();
+        if (!panel || !panel->getMyWidget()) {
+            if (lastFile.isEmpty()) {
+                qCCritical(fileOpenWindowLog) << "-savetoimage requires a panel filename or UI data on stdin";
+            } else {
+                qCCritical(fileOpenWindowLog) << "Could not load a panel for -savetoimage:" << lastFile;
             }
-            name=name.append(".png");
-            if(countPV > 0 && countNotConnected == 0) {
-                if(this->findChildren<CaQtDM_Lib *>().count() == 1) {
-                    CaQtDM_Lib * widget = this->findChild<CaQtDM_Lib *>();
-                    if(countDisplayed > 0 && countDisplayed == countPV) {
-                        printIt++;
-                        if(printIt > 2) {
-
-                            widget->save_graphics(name);
-                            qCInfo(fileOpenWindowLog) << "caQtDM -- file has been printed to "<< name;
-                            qApp->exit(1);
-                            exit(1);
-                        }
-                    }
-                }
-            }
-            if(timeout++ > 4) {    // seems we did not get everything
-                CaQtDM_Lib * widget = this->findChild<CaQtDM_Lib *>();
-                widget->save_graphics(name);
-                qCWarning(fileOpenWindowLog) << "caQtDM -- file has been printed to " << name << ", probably with errors";
-                qApp->exit(1);
-                exit(1);
-            }
-
+            QCoreApplication::exit(1);
+            return;
         }
-    }
 
+        const bool ready = countPV > 0 && countNotConnected == 0 && countDisplayed == countPV
+                           && findChildren<CaQtDM_Lib *>().count() == 1;
+        if (ready) ++printIt;
+        if (printIt <= 2 && timeout++ <= 4) return;
+
+        QString name = qgetenv("CAQTDM_SCREENSHOT_NAME");
+        if (name.isEmpty()) name = QStringLiteral("caQtDM");
+        name += QStringLiteral(".png");
+
+        const bool saved = panel->save_graphics(name);
+        if (saved) {
+            qCInfo(fileOpenWindowLog) << "Saved screenshot to" << name;
+        } else {
+            qCCritical(fileOpenWindowLog) << "Could not save screenshot to" << name;
+        }
+        QCoreApplication::exit(saved ? 0 : 1);
+        return;
+    }
 
     // reload windows that were closed to be reloaded (had to be deferrred, due to memory problems)
     if(!reloadList.isEmpty()) {
@@ -1229,7 +1224,11 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
     }
     QElapsedTimer timer;
     timer.start();
-    CaQtDM_Lib *newWindow =  new CaQtDM_Lib(this, fileS, macroS, mutexKnobData, interfaces, messageWindow, willprint, Q_NULLPTR, OptionList);
+    CaQtDM_Lib *newWindow = new CaQtDM_Lib(this, fileS, macroS, mutexKnobData, interfaces, messageWindow, willprint, Q_NULLPTR, OptionList);
+    if (!newWindow->getMyWidget()) {
+        mutexKnobData->setSuppressUpdates(false);
+        return Q_NULLPTR;
+    }
     QString message = "Loading of window took: " + QString::number(timer.elapsed()) + " milliseconds";
     messageWindow->postMsgEvent(QtInfoMsg, (char*)qasc(message));
 
@@ -1682,16 +1681,16 @@ void FileOpenWindow::Callback_OpenNewFile(const QString& inputFile, const QStrin
     // open file
     searchFile *s = new searchFile(FileName);
     QString fileNameFound = s->findFile();
-    if(fileNameFound.isNull()) {
+    if(fileNameFound.isNull() && !property("savetoimage").toBool()) {
         QString message = inputFile;
         message.append(" does not exist");
         QTDMMessageBox *m = new QTDMMessageBox(QMessageBox::Warning, "file open error", message, ":/caQtDM-logos.png", QMessageBox::Close, this, Qt::Dialog| Qt::Popup, true);
         m->show();
-    } else {
+    } else if (!fileNameFound.isNull()) {
         qCDebug(fileOpenWindowLog) << "file" << fileNameFound << "will be loaded" << "macro=" << macroString;
         QPoint position(0,0);
         QMainWindow *mainWindow = loadMainWindow(position, fileNameFound, macroString, resizeString, printandexit, false, (geometry == ""));//if geometry is empty center window (for windows)
-        if(geometry != "") {
+        if (mainWindow && !geometry.isEmpty()) {
             parse_and_set_Geometry(mainWindow, geometry);
         }
     }

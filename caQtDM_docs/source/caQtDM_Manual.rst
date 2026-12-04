@@ -3030,7 +3030,7 @@ option                                    meaning
 ``-httpconfig``                           will display a network configuration screen at startup, see
                                           :ref:`network-configuration-file`
 ``-print``                                print file and exit
-``-savetoimage``                          will save image file and exit
+``-savetoimage``                          saves a PNG and exits with 0 on success or 1 on error
 ``-cs defaultcontrolsystempluginname``    will override the default epics3 datasource
 ``-option "xxx=aaa,yyy=bbb, ..."``        e.g. -option "updatetype=direct" will set the updatetype to Direct
                                           options for bsread:
@@ -4343,8 +4343,8 @@ caQtDM uses the following environment variables:
 +------------------------------------------+-----------------------------------------------+
 | ``CAQTDM_CSV_SEPARATOR``                 | The CSV Separator used in certain operations. | 
 +------------------------------------------+-----------------------------------------------+
-| ``CAQTDM_SCREENSHOT_NAME``               | If caQtDM was started with -print this will   |
-|                                          | specify the name of the screenshot file       |
+| ``CAQTDM_SCREENSHOT_NAME``               | Sets the output basename for -savetoimage.    |
+|                                          | The default is caQtDM. Appends .png.          |
 +------------------------------------------+-----------------------------------------------+
 | ``CAQTDM_SUPPRESS_UPDATES_ONLOAD``       | Disables widgets from being updated while a   |
 |                                          | file is being opened. This can reduce load    |
