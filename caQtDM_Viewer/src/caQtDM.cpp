@@ -297,7 +297,7 @@ int main(int argc, char *argv[])
                    "  [-print] writes caQtDM.pdf and exits with 0 on success or 1 on error\n"
                    "           Set CAQTDM_PRINT_NAME to override the output name or path (.pdf is added if needed)\n"
                    "  [-landscape | -portrait] sets the page orientation for -print (default: portrait)\n"
-                   "  [-savetoimage] will save image file and exit\n"
+                   "  [-savetoimage] saves a PNG and exits with 0 on success or 1 on error\n"
                    "  [-noResize] will prevent resizing\n"
                    "  [-cs defaultcontrolsystempluginname] will override the default epics3 datasource\n"
                    "  [-option \"xxx=aaa,yyy=bbb, ...\"] various options,\n"
@@ -436,6 +436,8 @@ int main(int argc, char *argv[])
             break;
         }
     }
+
+    if (savetoimage) printscreen = false;
 
 #ifdef WEB
     if (server && fileName.length() > 0) {

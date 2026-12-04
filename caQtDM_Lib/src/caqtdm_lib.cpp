@@ -565,6 +565,11 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                        QMap<QString,QString> options) : QMainWindow(parent)
 {
     QUiLoader loader;
+    const bool showLoadErrorDialog = !pepprint && (!parent || !parent->property("savetoimage").toBool());
+    const auto reportLoadError = [this, showLoadErrorDialog](const QString &error) {
+        qCWarning(fileIOLog).noquote() << error;
+        if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), error);
+    };
     myWidget = Q_NULLPTR;
     fromAS = false;
     AllowsUpdate = true;
@@ -646,7 +651,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 }
             }
             if (!myWidget) {
-                if (!pepPrint) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                reportLoadError(tr("Error loading %1. Use designer to find errors").arg(filename));
                 file->close();
                 delete file;
                 this->deleteLater();
@@ -678,7 +683,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
             delete buffer;
 
             if (!myWidget) {
-                if (!pepPrint) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                reportLoadError(tr("Error loading %1. Use designer to find errors").arg(filename));
                 file->close();
                 delete file;
                 this->deleteLater();
@@ -695,7 +700,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 delete alhFile;
             }
             if (!myWidget) {
-                if (!pepPrint) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1 (see messages)").arg(filename));
+                reportLoadError(tr("Error loading %1 (see messages)").arg(filename));
                 this->deleteLater();
                 return;
             }
@@ -711,7 +716,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 delete otherFile;
             }
             if (!myWidget) {
-                if (!pepPrint) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                reportLoadError(tr("Error loading %1. Use designer to find errors").arg(filename));
                 this->deleteLater();
                 return;
             }

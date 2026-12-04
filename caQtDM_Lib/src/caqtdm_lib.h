@@ -292,29 +292,25 @@ public:
 #endif
     }
 
-    void save_graphics(QString filename) {
-        if (this) {
+    bool save_graphics(const QString &filename)
+    {
 #if QT_VERSION > QT_VERSION_CHECK(5, 0, 0)
-            QPixmap pm = this->grab();
+        QPixmap pm = grab();
 #else
-          QPixmap pm = QPixmap::grabWidget(this);
+        QPixmap pm = QPixmap::grabWidget(this);
 #endif
-            QString text = QDate::currentDate().toString("yyyy-MM-dd");
-            text += " " + QTime::currentTime().toString("hh:mm:ss");
-            text += ", " + this->thisFileShort;
+        if (pm.isNull()) return false;
+
+        const QString text = QDate::currentDate().toString("yyyy-MM-dd")
+                             + " " + QTime::currentTime().toString("hh:mm:ss") + ", " + thisFileShort;
+        {
             QPainter painter(&pm);
-            QFont qfont = painter.font();
-            qfont.setPointSizeF(8);
-            painter.setFont(qfont);
+            QFont font = painter.font();
+            font.setPointSizeF(8);
+            painter.setFont(font);
             painter.drawText(QPoint(0, 10), text);
-            if (pm.save(filename, "PNG", -1)) {
-              printf("caQtDM image file saved\n");
-            } else {
-              printf("caQtDM image file save failed\n");
-            }
-        } else {
-            printf("caQtDM no panel was loaded\n");
         }
+        return pm.save(filename, "PNG");
     }
 
 #ifndef UNIT_TESTING
