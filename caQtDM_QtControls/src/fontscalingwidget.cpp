@@ -28,11 +28,70 @@
 #include <QTextDocument>
 #include <QTextCursor>
 #include <QtDebug>
+#include <QCache>
 
 #define qslisttoc(x) 			do {}while(0)
 
 #define FONT_SIZE_TOLERANCE_MARGIN 	3 /* pixel */
 #define MIN_FONT_SIZE 			4
+
+#define FONTMETRIC_CACHE_DEFAULT 	4096
+#define FONTMETRIC_CACHE_MAX 		16384
+#define FONTMETRIC_CACHE_STEP 		1024
+
+#if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
+// never deleted: fonts must not be released after QApplication is gone
+static QCache<QFont, QFontMetricsF> *metricCache = Q_NULLPTR;
+static int metricCacheMax = -1; // -1: environment not read yet
+static bool metricCacheEvicting = false;
+
+static int fontMetricEnvSize(const char *name, int defaultSize)
+{
+    bool ok = false;
+    int value = qgetenv(name).toInt(&ok);
+    return (ok && value >= 0) ? value : defaultSize;
+}
+#endif
+
+void FontScalingWidget::resetFontMetricCache()
+{
+#if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
+    if(metricCache) metricCache->clear();
+    metricCacheMax = -1;
+    metricCacheEvicting = false;
+#endif
+}
+
+// font metrics per font, reused over all widgets (loading a font is expensive)
+QFontMetricsF FontScalingWidget::metricsFor(const QFont &f)
+{
+#if QT_VERSION >= QT_VERSION_CHECK(5, 3, 0)
+    if(!metricCache) metricCache = new QCache<QFont, QFontMetricsF>();
+    if(metricCacheMax < 0) {
+        metricCacheMax = fontMetricEnvSize("CAQTDM_FONTMETRIC_MAXCACHESIZE", FONTMETRIC_CACHE_MAX);
+        metricCache->setMaxCost(qMin(fontMetricEnvSize("CAQTDM_FONTMETRIC_CACHESIZE", FONTMETRIC_CACHE_DEFAULT), metricCacheMax));
+    }
+    if(metricCache->maxCost() <= 0) return QFontMetricsF(f);
+
+    if(QFontMetricsF *cached = metricCache->object(f)) return *cached;
+
+    // miss on a full cache: grow by one step, at the maximum the oldest entry drops out
+    if(metricCache->count() >= metricCache->maxCost()) {
+        if(metricCache->maxCost() < metricCacheMax) {
+            metricCache->setMaxCost(qMin(metricCache->maxCost() + FONTMETRIC_CACHE_STEP, metricCacheMax));
+            qDebug() << "font metric cache full, enlarged to" << metricCache->maxCost();
+        } else if(!metricCacheEvicting) {
+            metricCacheEvicting = true;
+            qDebug() << "font metric cache at maximum" << metricCacheMax << "- oldest entries are dropped";
+        }
+    }
+    QFontMetricsF fm(f);
+    metricCache->insert(f, new QFontMetricsF(fm));
+    return fm;
+#else
+    return QFontMetricsF(f);
+#endif
+}
 
 Q_LOGGING_CATEGORY(fontScalingWidgetLog, "caqtdm.widgets.fontscalingwidget")
 
@@ -134,7 +193,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
                 qCDebug(fontScalingWidgetLog) << " -- DECREASING font size for object" << "\"" << d_widget->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH1;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
                 watchdog++;
             }
@@ -145,7 +204,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
                 qCDebug(fontScalingWidgetLog) << " ++ INCREASING font size for object" << "\"" << d_widget->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH2;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
                 watchdog++;
             }
@@ -153,7 +212,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
 
         // check if width does not go outside
         if(!richText) {
-            QFontMetricsF tmpFm(f);
+            QFontMetricsF tmpFm = metricsFor(f);
             txtWidth = QMETRIC_QT456_FONT_WIDTH(tmpFm,longestLine);
         } else {
             textDoc->setDefaultFont(f);
@@ -168,7 +227,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
                                           << "width" << txtWidth << "height" << txtHeight
                                           << "- point size" << f.pointSizeF() << "- w:" << borderW2;
             if(!richText) {
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtWidth = QMETRIC_QT456_FONT_WIDTH(tmpFm,longestLine);
             } else {
                 textDoc->setDefaultFont(f);
@@ -194,7 +253,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
                 qCDebug(fontScalingWidgetLog) << " -- DECREASING font size" << "\"" << widget()->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH1;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
                 watchdog++;
             }
@@ -205,7 +264,7 @@ double FontScalingWidget::calculateFontPointSizeF(const QString& text, const QSi
                 qCDebug(fontScalingWidgetLog) << " ++ INCREASING font size" << "\"" << widget()->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH2;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
                 watchdog++;
             }
@@ -263,7 +322,7 @@ double FontScalingWidget::calculateVertFontPointSizeF(const QString& text, const
                 qCDebug(fontScalingWidgetLog) << " -- DECREASING font size for object" << "\"" << d_widget->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH1;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
             }
 
@@ -273,13 +332,13 @@ double FontScalingWidget::calculateVertFontPointSizeF(const QString& text, const
                 qCDebug(fontScalingWidgetLog) << " ++ INCREASING font size for object" << "\"" << d_widget->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH2;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
             }
         }
 
         // check if width does not go outside
-        QFontMetricsF tmpFm(f);
+        QFontMetricsF tmpFm = metricsFor(f);
         txtWidth = QMETRIC_QT456_FONT_WIDTH(tmpFm,longestLine);
         while((txtWidth > borderH2) && f.pointSizeF() > MIN_FONT_SIZE) {
             if(f.pointSizeF() <= 0.0) f.setPointSizeF(1.0);
@@ -288,7 +347,7 @@ double FontScalingWidget::calculateVertFontPointSizeF(const QString& text, const
                                           << ":text" << "\"" << text << "\""
                                           << "width" << txtWidth << "height" << txtHeight
                                           << "- point size" << f.pointSizeF() << "- w:" << borderW2;
-            QFontMetricsF tmpFm(f);
+            QFontMetricsF tmpFm = metricsFor(f);
             txtWidth = QMETRIC_QT456_FONT_WIDTH(tmpFm,longestLine);
             //txtHeight = linecnt * tmpFm.lineSpacing();
         }
@@ -307,7 +366,7 @@ double FontScalingWidget::calculateVertFontPointSizeF(const QString& text, const
                 qCDebug(fontScalingWidgetLog) << " -- DECREASING font size" << "\"" << widget()->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH1;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
             }
 
@@ -317,7 +376,7 @@ double FontScalingWidget::calculateVertFontPointSizeF(const QString& text, const
                 qCDebug(fontScalingWidgetLog) << " ++ INCREASING font size" << "\"" << widget()->objectName() << "\""
                                               << ":text" << "\"" << text << "\""
                                               << "height" << txtHeight << "- point size" << f.pointSizeF() << "- h:" << borderH2;
-                QFontMetricsF tmpFm(f);
+                QFontMetricsF tmpFm = metricsFor(f);
                 txtHeight = linecnt * tmpFm.lineSpacing();
             }
         }
