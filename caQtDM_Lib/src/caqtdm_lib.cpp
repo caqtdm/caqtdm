@@ -647,7 +647,9 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 }
             }
             if (!myWidget) {
-                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                const QString error = tr("Error loading %1. Use designer to find errors").arg(filename);
+                qCWarning(fileIOLog).noquote() << error;
+                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), error);
                 file->close();
                 delete file;
                 this->deleteLater();
@@ -679,7 +681,9 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
             delete buffer;
 
             if (!myWidget) {
-                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                const QString error = tr("Error loading %1. Use designer to find errors").arg(filename);
+                qCWarning(fileIOLog).noquote() << error;
+                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), error);
                 file->close();
                 delete file;
                 this->deleteLater();
@@ -696,7 +700,9 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 delete alhFile;
             }
             if (!myWidget) {
-                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1 (see messages)").arg(filename));
+                const QString error = tr("Error loading %1 (see messages)").arg(filename);
+                qCWarning(fileIOLog).noquote() << error;
+                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), error);
                 this->deleteLater();
                 return;
             }
@@ -712,7 +718,9 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
                 delete otherFile;
             }
             if (!myWidget) {
-                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), tr("Error loading %1. Use designer to find errors").arg(filename));
+                const QString error = tr("Error loading %1. Use designer to find errors").arg(filename);
+                qCWarning(fileIOLog).noquote() << error;
+                if (showLoadErrorDialog) QMessageBox::warning(this, tr("caQtDM"), error);
                 this->deleteLater();
                 return;
             }
