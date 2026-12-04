@@ -1106,8 +1106,8 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
                     if(printIt > 2) {
                         widget->printPS("caQtDM.ps");
                         qCInfo(fileOpenWindowLog) << "caQtDM -- file has been printed to caQtDM.ps";
-                        qApp->exit(1);
-                        exit(1);
+                        QCoreApplication::exit(1);
+                        return;
                     }
                 }
             }
@@ -1120,8 +1120,8 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
             }else{
               qCCritical(fileOpenWindowLog) << "caQtDM -- no panel was loaded, nothing o print!";
             }
-            qApp->exit(1);
-            exit(1);
+            QCoreApplication::exit(1);
+            return;
         }
     }
     QVariant var = this->property("savetoimage");
