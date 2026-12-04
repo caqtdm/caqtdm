@@ -294,8 +294,10 @@ int main(int argc, char *argv[])
                    "  [-macrodefs filename] will load macro definitions from file\n"
                    "  [-dg [<width>x<height>][+<xoffset>-<yoffset>] specifies the geometry (location and size) of the synoptic display\n"
                    "  [-httpconfig] will display a network configuration screen at startup\n"
-                   "  [-print] will print file and exit\n"
-                   "  [-savetoimage] will save image file and exit\n"
+                   "  [-print] writes caQtDM.pdf and exits with 0 on success or 1 on error\n"
+                   "           Set CAQTDM_PRINT_NAME to override the output name or path (.pdf is added if needed)\n"
+                   "  [-landscape | -portrait] sets the page orientation for -print (default: portrait)\n"
+                   "  [-savetoimage] saves a PNG and exits with 0 on success or 1 on error\n"
                    "  [-noResize] will prevent resizing\n"
                    "  [-cs defaultcontrolsystempluginname] will override the default epics3 datasource\n"
                    "  [-option \"xxx=aaa,yyy=bbb, ...\"] various options,\n"
@@ -321,6 +323,10 @@ int main(int argc, char *argv[])
              printscreen = true;
              minimize = true;
              resizing = false;
+        } else if (!strcmp(argv[in], "-landscape")) {
+            options.insert(QStringLiteral("printOrientation"), QStringLiteral("landscape"));
+        } else if (!strcmp(argv[in], "-portrait")) {
+            options.insert(QStringLiteral("printOrientation"), QStringLiteral("portrait"));
         } else if(!strcmp(argv[in], "-savetoimage")) {
             savetoimage = true;
             minimize = true;
@@ -430,6 +436,8 @@ int main(int argc, char *argv[])
             break;
         }
     }
+
+    if (savetoimage) printscreen = false;
 
 #ifdef WEB
     if (server && fileName.length() > 0) {
