@@ -3029,7 +3029,8 @@ option                                    meaning
 ``-dg [xpos[xypos]][+xoffset[+yoffsets]`` specifies the geometry (location and size) of the synoptic display
 ``-httpconfig``                           will display a network configuration screen at startup, see
                                           :ref:`network-configuration-file`
-``-print``                                writes ``caQtDM.ps`` in the working directory
+``-print``                                writes ``caQtDM.pdf`` in the working directory
+                                          unless ``CAQTDM_PRINT_NAME`` is set,
                                           and exits with 0 on success or 1 on error
 ``-landscape``, ``-portrait``               sets the page orientation for ``-print`` (portrait by default)
 ``-savetoimage``                          will save image file and exit
@@ -4342,6 +4343,9 @@ caQtDM uses the following environment variables:
 |                                          | characters or hexadecimal / decimal utf-8     |
 |                                          | character codes, seperated by (,) , (=)       |
 |                                          | and (;).                                      |
++------------------------------------------+-----------------------------------------------+
+| ``CAQTDM_PRINT_NAME``                    | Sets the output name or path for -print.      |
+|                                          | Defaults to caQtDM.pdf. Adds .pdf if needed.  |
 +------------------------------------------+-----------------------------------------------+
 | ``CAQTDM_CSV_SEPARATOR``                 | The CSV Separator used in certain operations. | 
 +------------------------------------------+-----------------------------------------------+

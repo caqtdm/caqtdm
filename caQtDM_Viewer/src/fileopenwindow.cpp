@@ -1113,9 +1113,11 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
         if (ready) ++printIt;
         if (printIt <= 2 && timeout++ <= 4) return;
 
-        const QString output = QStringLiteral("caQtDM.ps");
+        QString output = QString::fromLocal8Bit(qgetenv("CAQTDM_PRINT_NAME"));
+        if (output.isEmpty()) output = QStringLiteral("caQtDM");
+        if (!output.endsWith(QLatin1String(".pdf"), Qt::CaseInsensitive)) output += QStringLiteral(".pdf");
         const bool landscape = OptionList.value(QStringLiteral("printOrientation")) == QLatin1String("landscape");
-        const bool printed = panel->printPS(output, landscape);
+        const bool printed = panel->printPDF(output, landscape);
         if (printed) {
             qCInfo(fileOpenWindowLog) << "Printed panel to" << output;
         } else {

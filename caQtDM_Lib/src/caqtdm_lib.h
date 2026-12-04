@@ -272,7 +272,7 @@ public:
 #endif
     }
 
-    bool printPS(const QString &filename, bool landscape = false)
+    bool printPDF(const QString &filename, bool landscape = false)
     {
 #ifndef MOBILE
         QPrinter printer;
@@ -281,12 +281,7 @@ public:
 #else
         printer.setPageOrientation(landscape ? QPageLayout::Landscape : QPageLayout::Portrait);
 #endif
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-        printer.setOutputFormat(QPrinter::PostScriptFormat);
-#else
-        printer.setOutputFormat(QPrinter::NativeFormat);
-        printf("caQtDM_Lib -- seems that postscript is not supported any more in Qt5\n");
-#endif
+        printer.setOutputFormat(QPrinter::PdfFormat);
         printer.setResolution(300);
         printer.setOutputFileName(filename);
         return print2Painter(&printer) && QFileInfo(filename).size() > 0;
