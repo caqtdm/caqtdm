@@ -502,7 +502,7 @@ platform.
   (DEFINES BSREAD/EPICS4/ARCHIVE* in fileopenwindow).
 - **Android:** CI is `.github/workflows/build-android.yml` (daily + PR):
   Qt 6.11.1 is built from source (host `gcc_64` + `android_arm64_v8a`),
-  OpenSSL 3.5.5 (own SSL API level 28), Qwt 6.3, EPICS R7.0.10, NDK 27.2,
+  OpenSSL 3.5.9 (own SSL API level 28), Qwt 6.3, EPICS R7.0.10, NDK 27.2,
   Android API 36, ABI arm64-v8a; switches CAQTDM_NORPATH/GPS/MODBUS/OPCUA
   = 1. Manifest/Gradle/resources live under `caQtDM_Viewer/src/Android/`.
 - **iOS:** no CI workflow — built locally (Qt for iOS + Xcode).
@@ -669,9 +669,11 @@ Diagnostics on iOS:
   `caQtDM_docs/build/html`.
 - Publishing: `.github/workflows/docs-deployment.yml` deploys manually
   (workflow_dispatch) to GitHub Pages.
-- Open documentation state: internalPVs are not yet described in the
-  manual (docs are being written separately); the paused caCalc
-  %TimeStamp% plan only foresees a small snippet for the calc list.
+- The internal plugin and genSoftPV are documented in the manual
+  (sections `Internal Plugin` under Plugins, anchor `internal`, and
+  `genSoftPV` after caCalc, anchor `genSoftPV`) — extend those when the
+  plugin changes. Open: the paused caCalc %TimeStamp% plan only foresees
+  a small snippet for the calc list.
 
 ## Working rules (repo-specific)
 

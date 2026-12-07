@@ -27,6 +27,7 @@
 #define FONTSCALING_WIDGET_H
 
 #include <QWidget>
+#include <QFontMetricsF>
 #include <qtcontrols_global.h>
 
 class FontScalingWidget
@@ -55,6 +56,9 @@ class FontScalingWidget
 	int scaleMode() { return d_scaleMode; }
 	void setScaleMode(int m);
     void setVerticalLabel(const bool &vertical) {d_vertical = vertical;}
+
+    // clears the font metric cache and reads its size limits again
+    static QTCON_EXPORT void resetFontMetricCache();
 	
   protected:
 	void rescaleFont(const QString& text, const QSize &);
@@ -74,6 +78,7 @@ class FontScalingWidget
 	
     virtual QSize calculateTextSpace() {return QSize(0,0);}
 	static bool longerThan(const QString& s1, const QString& s2) { return s1.length() > s2.length(); }
+    static QFontMetricsF metricsFor(const QFont &f);
 };
 
 #endif
