@@ -130,6 +130,7 @@ Q_IMPORT_PLUGIN(CustomWidgetCollectionInterface_Utilities);
 Q_IMPORT_PLUGIN(DemoPlugin);
 Q_IMPORT_PLUGIN(Epics3Plugin);
 Q_IMPORT_PLUGIN(environmentPlugin);
+Q_IMPORT_PLUGIN(InternalPlugin);
 #if QT_VERSION >= QT_VERSION_CHECK(5, 9, 0)
 #ifdef CAQTDM_MODBUS
 Q_IMPORT_PLUGIN(modbusPlugin);
