@@ -1169,7 +1169,13 @@ void FileOpenWindow::timerEvent(QTimerEvent *event)
            QString macroS = row.macro;
            QString resizeS = row.resize;
 
+#ifdef WEB
+           setProperty("reloading", true);
+#endif
            loadMainWindow(position, fileS, macroS, resizeS, false, true, false);
+#ifdef WEB
+           setProperty("reloading", false);
+#endif
         }
         reloadList.clear();
     }
@@ -1278,6 +1284,11 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
     QMainWindow *mainWindow = newWindow;
     lastWindow = mainWindow;
 
+#ifdef WEB
+    // CaQtDM_Lib initially uses the loaded panel size as its window minimum.
+    const QSize panelSize = mainWindow->centralWidget() ? mainWindow->minimumSize() : QSize();
+#endif
+
     // center the window if requested (only for windows)
 #if defined(WIN32) && !defined(__GNUC__)
      if(centerwindow)  {
@@ -1360,43 +1371,41 @@ QMainWindow *FileOpenWindow::loadMainWindow(const QPoint &position, const QStrin
     free(asc);
 
 #ifdef WEB
-    QPointer<QMainWindow> safeMainWindow = mainWindow;
-
     if (CaQtDM_Lib::vncServer) {
+        bool widthOk, heightOk;
+        const int width = qgetenv("CAQTDM_VIRTUAL_WIDTH").toInt(&widthOk);
+        const int height = qgetenv("CAQTDM_VIRTUAL_HEIGHT").toInt(&heightOk);
+        if (widthOk && heightOk && width > 0 && height > 0) {
+            const QPointer<QMainWindow> safeMainWindow = mainWindow;
+            const QSize fixedSize(width, height);
+            const auto adjustWindowSize = [safeMainWindow, fixedSize] {
+                if (!safeMainWindow || !safeMainWindow->isVisible()) return;
+                const QSize size = fixedSize.boundedTo(safeMainWindow->maximumSize())
+                                            .expandedTo(safeMainWindow->minimumSize());
+                qCInfo(webLog) << "Setting window size to virtual monitor size" << size;
+                safeMainWindow->resize(size);
+            };
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        // qt 6 timing issues, instant resize would destroy caInlcude
-        QTimer::singleShot(1000, [safeMainWindow]{
+            // Allow caInclude to finish its initial layout before scaling.
+            QTimer::singleShot(1000, mainWindow, adjustWindowSize);
+#else
+            adjustWindowSize();
 #endif
-            if (!safeMainWindow) {
-                qCWarning(webLog) << "caQtDM_Lib destroyed before windows size adjustment";
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-                return;
-#endif
-            } else {
-                QByteArray envWidth = qgetenv("CAQTDM_VIRTUAL_WIDTH");
-                QByteArray envHeight = qgetenv("CAQTDM_VIRTUAL_HEIGHT");
-
-                if (!envWidth.isEmpty() && !envHeight.isEmpty()) {
-                    bool wOk, hOk;
-
-                    int width = envWidth.toInt(&wOk);
-                    int height = envHeight.toInt(&hOk);
-
-                    QSize minSize = safeMainWindow->minimumSize();
-                    QSize maxSize = safeMainWindow->maximumSize();
-
-                    width = qMin(width, maxSize.width());
-                    height = qMin(height, maxSize.height());
-                    width = qMax(width, minSize.width());
-                    height = qMax(height, minSize.height());
-
-                    qCInfo(webLog) << "Setting window size to virtual monitor size" << width << height;
-                    safeMainWindow->setGeometry(safeMainWindow->x(), safeMainWindow->y(), width, height);
+        } else if (property("reloading").toBool() && CaQtDM_Lib::noVncPlugin && !panelSize.isEmpty()
+                   && fileS.endsWith(QLatin1String(".ui"))
+                   && !mainWindow->property("open_as_popupwindow").toBool()) {
+            const QString panelPath = QFileInfo(fileS).canonicalFilePath();
+            if (!panelPath.isEmpty() && panelPath == QFileInfo(lastFile).canonicalFilePath()) {
+                using ResizeVirtualScreen = bool (*)(int, int);
+                const auto resize = reinterpret_cast<ResizeVirtualScreen>(
+                    QGuiApplication::platformFunction("novncResizeVirtualScreen"));
+                if (!resize) {
+                    qCDebug(webLog) << "The active platform does not expose novncResizeVirtualScreen";
+                } else if (!resize(panelSize.width(), panelSize.height())) {
+                    qCWarning(webLog) << "Unable to resize the virtual monitor to" << panelSize;
                 }
             }
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        });
-#endif
+        }
     }
 #endif
     logWindowState("loadMainWindow end");
