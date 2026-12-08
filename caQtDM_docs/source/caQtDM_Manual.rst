@@ -4443,6 +4443,13 @@ caQtDM uses the following environment variables:
 +---------------------------------------+-----------------------------------------------------------+
 | ``CAQTDM_MODBUS_DATABASE``            | Database to use for the modbus plugin                     |
 +---------------------------------------+-----------------------------------------------------------+
+| ``CAQTDM_FONTMETRIC_CACHESIZE``       | Start size of the font metric cache of widgets with font  |
+|                                       | scaling (entries, default 4096). 0 disables the cache.    |
+|                                       | A full cache grows in steps of 1024.                      |
++---------------------------------------+-----------------------------------------------------------+
+| ``CAQTDM_FONTMETRIC_MAXCACHESIZE``    | Upper limit of the font metric cache (default 16384).     |
+|                                       | At the limit the oldest entries are dropped.              |
++---------------------------------------+-----------------------------------------------------------+
 
 .. _signal-handling:
 
