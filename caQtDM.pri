@@ -939,6 +939,7 @@ caQtDM_Viewer {
                     LIBS += $$OUT_PWD/../caQtDM_Plugins/archive/archiveSF/libarchiveSF_plugin.a
                     LIBS += $$OUT_PWD/../caQtDM_Plugins/archive/archiveHTTP/libarchiveHTTP_plugin.a
                     LIBS += $$OUT_PWD/../caQtDM_Plugins/environment/libenvironment_plugin.a
+                    LIBS += $$OUT_PWD/../caQtDM_Plugins/internal/libinternal_plugin.a
 
                     opcua {
                         LIBS += $$OUT_PWD/../caQtDM_Plugins/opcua/libopcua_plugin.a
@@ -1094,6 +1095,7 @@ caQtDM_Viewer {
                         }
 
                         LIBS += $(CAQTDM_COLLECT)/controlsystems/libenvironment_plugin_$${QT_ARCH}.a
+                        LIBS += $(CAQTDM_COLLECT)/controlsystems/libinternal_plugin_$${QT_ARCH}.a
 
                         modbus {
                             LIBS += $(CAQTDM_COLLECT)/controlsystems/libmodbus_plugin_$${QT_ARCH}.a
