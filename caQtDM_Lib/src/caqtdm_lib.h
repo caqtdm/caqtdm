@@ -61,6 +61,7 @@
 #include <QFileDialog>
 #ifndef MOBILE
 #include <QPrinter>
+#include <QFileInfo>
 #include <QPrintDialog>
 #endif
 #include <cahmiconfigtransferitem.h>
@@ -271,52 +272,45 @@ public:
 #endif
     }
 
-    void printPS(QString filename)
+    bool printPDF(const QString &filename, bool landscape = false)
     {
 #ifndef MOBILE
-        QPrinter *printer = new QPrinter;
+        QPrinter printer;
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        printer->setOrientation(QPrinter::Portrait);
+        printer.setOrientation(landscape ? QPrinter::Landscape : QPrinter::Portrait);
 #else
-        printer->setPageOrientation( QPageLayout::Portrait);
+        printer.setPageOrientation(landscape ? QPageLayout::Landscape : QPageLayout::Portrait);
 #endif
-#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
-        printer->setOutputFormat(QPrinter::PostScriptFormat);
-#else
-        printer->setOutputFormat(QPrinter::NativeFormat);
-        printf("caQtDM_Lib -- seems that postscript is not supported any more in Qt5\n");
-#endif
-        printer->setResolution(300);
-        printer->setOutputFileName(filename);
-        print2Painter(printer);
+        printer.setOutputFormat(QPrinter::PdfFormat);
+        printer.setResolution(300);
+        printer.setOutputFileName(filename);
+        return print2Painter(&printer) && QFileInfo(filename).size() > 0;
 #else
         Q_UNUSED(filename);
+        Q_UNUSED(landscape);
+        return false;
 #endif
     }
 
-    void save_graphics(QString filename) {
-        if (this) {
+    bool save_graphics(const QString &filename)
+    {
 #if QT_VERSION > QT_VERSION_CHECK(5, 0, 0)
-            QPixmap pm = this->grab();
+        QPixmap pm = grab();
 #else
-          QPixmap pm = QPixmap::grabWidget(this);
+        QPixmap pm = QPixmap::grabWidget(this);
 #endif
-            QString text = QDate::currentDate().toString("yyyy-MM-dd");
-            text += " " + QTime::currentTime().toString("hh:mm:ss");
-            text += ", " + this->thisFileShort;
+        if (pm.isNull()) return false;
+
+        const QString text = QDate::currentDate().toString("yyyy-MM-dd")
+                             + " " + QTime::currentTime().toString("hh:mm:ss") + ", " + thisFileShort;
+        {
             QPainter painter(&pm);
-            QFont qfont = painter.font();
-            qfont.setPointSizeF(8);
-            painter.setFont(qfont);
+            QFont font = painter.font();
+            font.setPointSizeF(8);
+            painter.setFont(font);
             painter.drawText(QPoint(0, 10), text);
-            if (pm.save(filename, "PNG", -1)) {
-              printf("caQtDM image file saved\n");
-            } else {
-              printf("caQtDM image file save failed\n");
-            }
-        } else {
-            printf("caQtDM no panel was loaded\n");
         }
+        return pm.save(filename, "PNG");
     }
 
 #ifndef UNIT_TESTING
@@ -354,52 +348,42 @@ public:
 #endif
 
 #ifndef MOBILE
-    void print2Painter(QPrinter *printer)
+    bool print2Painter(QPrinter *printer)
     {
-        QPainter painter(printer);
-        QFont qfont = painter.font();
-        qfont.setPointSizeF(12);
-        painter.setFont(qfont);
-        QFontMetrics fm(qfont);
-        QFont thisFont = this->font();
-        thisFont.setPointSizeF(12);
-        QFontMetrics ft(thisFont);
-
-        painter.save();
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        double xscale = printer->pageRect().width()/double(this->width());
-        double yscale = printer->pageRect().height()/double(this->height() + ft.lineSpacing());
-        double scale = qMin(xscale, yscale);
-        painter.translate(printer->paperRect().x() + printer->pageRect().width()/2,
-                          printer->paperRect().y() + printer->pageRect().height()/2);
-#else
-        QRectF pageSize=printer->pageLayout().fullRect();
-        double xscale = pageSize.width()/double(this->width());
-        double yscale = pageSize.height()/double(this->height() + ft.lineSpacing());
-        double scale = qMin(xscale, yscale);
-        painter.translate(pageSize.x() + pageSize.width()/2,
-                          pageSize.y() + pageSize.height()/2);
-
-#endif
-        painter.scale(scale, scale);
-        painter.translate(-width()/2, -height()/2 + ft.lineSpacing());
+        QPainter painter;
+        if (!painter.begin(printer)) return false;
+        QFont font = painter.font();
+        font.setPointSizeF(12);
+        painter.setFont(font);
+        const QFontMetrics metrics = painter.fontMetrics();
 
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-        QPixmap pm = QPixmap::grabWidget(this);
+        const QSizeF pageSize = printer->pageRect(QPrinter::DevicePixel).size();
 #else
-        QPixmap pm = this->grab();
+        const QSizeF pageSize = printer->pageLayout().paintRectPixels(printer->resolution()).size();
 #endif
 
-        painter.drawPixmap(0, 0, pm);
+        const QString heading = QDate::currentDate().toString("yyyy-MM-dd")
+                                + " " + QTime::currentTime().toString("hh:mm:ss") + ", " + thisFileShort;
+        painter.drawText(QPointF(0, metrics.ascent()), heading);
+        painter.drawText(QPointF(0, metrics.ascent() + metrics.lineSpacing()), thisFileFull);
 
-        painter.restore();
+        // The printer painter's origin is already at the printable area's top left.
+        const QRectF body = QRectF(QPointF(0, 0), pageSize).adjusted(0, 2 * metrics.lineSpacing(), 0, 0);
+#if QT_VERSION < QT_VERSION_CHECK(5, 0, 0)
+        const QPixmap panel = QPixmap::grabWidget(this);
+#else
+        const QPixmap panel = grab();
+#endif
+        if (body.isEmpty() || panel.isNull()) return false;
 
-        QString text = QDate::currentDate().toString("yyyy-MM-dd");
-        text += " " + QTime::currentTime().toString("hh:mm:ss");
-        text += ", " + this->thisFileShort;
-
-        painter.drawText(0, 0, text);
-        painter.drawText(0, fm.height() + fm.descent(), this->thisFileFull);
+        QSizeF panelSize = panel.size();
+        panelSize.scale(body.size(), Qt::KeepAspectRatio);
+        QRectF target(QPointF(0, 0), panelSize);
+        target.moveCenter(body.center());
+        painter.drawPixmap(target, panel, QRectF(panel.rect()));
+        return painter.end() && printer->printerState() != QPrinter::Error
+               && printer->printerState() != QPrinter::Aborted;
     }
 #endif
 
