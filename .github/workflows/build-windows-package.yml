@@ -272,7 +272,7 @@ jobs:
 
       - name: Clone Qwt
         if: steps.cache-qwt.outputs.cache-hit != 'true'
-        run: git clone https://git.code.sf.net/p/qwt/git --single-branch --branch qwt-${{ matrix.qwt-version }} qwt-src
+        run: git clone https://github.com/uwerat/qwt.git --single-branch --branch qwt-${{ matrix.qwt-version }} qwt-src
         working-directory: ${{ github.workspace }}
 
       - name: Configure, Build and Install Qwt

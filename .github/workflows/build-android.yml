@@ -294,7 +294,7 @@ jobs:
         if: steps.cache-qwt.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
-          git clone https://git.code.sf.net/p/qwt/git --single-branch --branch qwt-${QWT_VERSION} "${RUNNER_TEMP}/qwt-src"
+          git clone https://github.com/uwerat/qwt.git --single-branch --branch qwt-${QWT_VERSION} "${RUNNER_TEMP}/qwt-src"
           cd "${RUNNER_TEMP}/qwt-src"
           sed -e '/^\s*QWT_INSTALL_PREFIX/ s|=.*|= /usr|' \
               -e '/^QWT_INSTALL_DOCS/ s|/doc|/share/doc/qwt|' \
