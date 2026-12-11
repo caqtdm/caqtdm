@@ -20,7 +20,9 @@ SOURCES += tst_qtcontrols.cpp \
     tst_textwidgets_theme.cpp \
     tst_buttons_theme.cpp \
     tst_containers_theme.cpp \
-    tst_painted_theme.cpp
+    tst_painted_theme.cpp \
+    tst_alarmtree_logic.cpp \
+    tst_fontscaling.cpp
 
 HEADERS += tst_pvdialog.h \
     tst_gensoftpv.h \
@@ -28,6 +30,7 @@ HEADERS += tst_pvdialog.h \
     tst_caspinbox.h \
     tst_caapplynumeric.h \
     tst_caimage.h \
+    tst_qenum.h \
     tst_numeric_suite.h \
     fakeformwindow.h \
     tst_alhparser.h \
@@ -37,7 +40,9 @@ HEADERS += tst_pvdialog.h \
     tst_textwidgets_theme.h \
     tst_buttons_theme.h \
     tst_containers_theme.h \
-    tst_painted_theme.h
+    tst_painted_theme.h \
+    tst_alarmtree_logic.h \
+    tst_fontscaling.h
 
 # --- Tested classes below ---
 
