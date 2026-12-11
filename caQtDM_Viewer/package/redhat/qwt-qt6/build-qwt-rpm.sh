@@ -13,7 +13,7 @@ mkdir -p "$RPMBUILD_DIR"/{SOURCES,SPECS,BUILD,RPMS,SRPMS}
 pushd "$RPMBUILD_DIR/SOURCES" >/dev/null
 # Use the specified CodeForge uplink to fetch the requested tag and create
 # the source tarball expected by the spec file.
-QWT_GIT_REPO=${QWT_GIT_REPO:-https://git.code.sf.net/p/qwt/git}
+QWT_GIT_REPO=${QWT_GIT_REPO:-https://github.com/uwerat/qwt.git}
 if [ ! -f qwt-${QWT_VER}.tar.bz2 ]; then
   if ! command -v git >/dev/null 2>&1; then
     echo "git is required to fetch Qwt by tag but was not found; exiting"
