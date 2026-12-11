@@ -21,7 +21,7 @@ SOURCES += tst_qtcontrols.cpp \
     tst_buttons_theme.cpp \
     tst_containers_theme.cpp \
     tst_painted_theme.cpp \
-    tst_alarmtree_logic.cpp \
+    tst_qenum.cpp \
     tst_fontscaling.cpp
 
 HEADERS += tst_pvdialog.h \
@@ -34,7 +34,6 @@ HEADERS += tst_pvdialog.h \
     tst_numeric_suite.h \
     fakeformwindow.h \
     tst_alhparser.h \
-    tst_alarmtree_logic.h \
     tst_themecolors.h \
     tst_theme_helpers.h \
     tst_textwidgets_theme.h \
