@@ -678,11 +678,12 @@ void OpcUaCore::subscribeToNode(const SubscriptionSettings &subscriptionSettings
         return;
     }
 
-    if (m_subscriptionNodes.contains(nodeId) && m_activelyMonitoredNodes.contains(nodeId)) {
-        // In case we already have it and there is a value available, emit it in case the old subscription was lost
-        if (m_subscriptionNodes[nodeId]->valueAttribute().isValid()) {
+    if (QOpcUaNode *existing = m_subscriptionNodes.value(nodeId)) {
+        // Reuse the node during the initial attribute read as well as after monitoring starts.
+        // Otherwise the lookup cache can point to a different node than the subscription.
+        if (m_activelyMonitoredNodes.contains(nodeId) && existing->valueAttribute().isValid()) {
             QString URI = m_latestEndpoint + "/" + nodeId;
-            emit valueRead(URI, m_subscriptionNodes[nodeId]->valueAttribute());
+            emit valueRead(URI, existing->valueAttribute());
         }
         return;
     }
@@ -713,7 +714,7 @@ void OpcUaCore::startMonitoringOfNode(QOpcUaNode *node)
               QObject::disconnect(*conn);
               delete conn;
 
-              if (m_activelyMonitoredNodes.contains(nodeId)) {
+              if (m_subscriptionNodes.value(nodeId) != node || m_activelyMonitoredNodes.contains(nodeId)) {
                   return;
               }
               m_activelyMonitoredNodes.insert(nodeId);
