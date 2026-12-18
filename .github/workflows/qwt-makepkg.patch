@@ -8,7 +8,7 @@ index b9583cd..cd7f3b9 100644
  makedepends=('qt6-base' 'qt6-tools')
 -source=("http://downloads.sourceforge.net/qwt/qwt-${pkgver}.tar.bz2")
 -sha256sums=('dcb085896c28aaec5518cbc08c0ee2b4e60ada7ac929d82639f6189851a6129a')
-+source=("git+https://git.code.sf.net/p/qwt/git#tag=v${pkgver}")
++source=("git+https://github.com/uwerat/qwt.git#tag=v${pkgver}")
 +sha256sums=('SKIP')
  
  prepare() {

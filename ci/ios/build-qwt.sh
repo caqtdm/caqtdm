@@ -6,7 +6,7 @@ qwt_prefix="$2"
 qt_target_root="$3"
 
 git clone --depth 1 --single-branch --branch "${QWT_VERSION}" \
-  https://git.code.sf.net/p/qwt/git "${RUNNER_TEMP}/qwt-src"
+  https://github.com/uwerat/qwt.git "${RUNNER_TEMP}/qwt-src"
 sed -i '' -E "s|^[[:space:]]*QWT_INSTALL_PREFIX[[:space:]]*=.*|QWT_INSTALL_PREFIX = ${qwt_prefix}|" \
   "${RUNNER_TEMP}/qwt-src/qwtconfig.pri"
 sed -i '' -E 's@^QWT_CONFIG[[:space:]]*\+=[[:space:]]*Qwt(Dll|Designer|Examples|Playground|Tests|Framework|PkgConfig).*@# disabled for mobile: &@' \

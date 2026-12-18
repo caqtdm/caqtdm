@@ -186,7 +186,7 @@ RUN set -eux; \
 
 # Qwt 6 built against the cached Qt build.
 ARG QWT_VERSION=6.3.0
-ARG QWT_REPOSITORY=https://git.code.sf.net/p/qwt/git
+ARG QWT_REPOSITORY=https://github.com/uwerat/qwt.git
 ARG QWT_REF=v6.3.0
 RUN set -eux; \
     cd /tmp; \
