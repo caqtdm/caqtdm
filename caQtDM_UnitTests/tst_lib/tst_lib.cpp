@@ -27,6 +27,7 @@
 #include <QTest>
 
 #include "tst_caqtdm_lib.h"
+#include "tst_plotsync.h"
 
 int main(int argc, char **argv)
 {
@@ -42,6 +43,11 @@ int main(int argc, char **argv)
 
     {
         TestCaQtDM_Lib tc;
+        status |= QTest::qExec(&tc, argc, argv);
+    }
+
+    {
+        TestPlotSync tc;
         status |= QTest::qExec(&tc, argc, argv);
     }
 

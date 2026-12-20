@@ -8,9 +8,11 @@ web {
 }
 
 SOURCES += tst_lib.cpp \
-    tst_caqtdm_lib.cpp
+    tst_caqtdm_lib.cpp \
+    tst_plotsync.cpp
 
 HEADERS += tst_caqtdm_lib.h \
+    tst_plotsync.h \
     fakefileopenwindow.h
 
 # --- Tested classes below ---
