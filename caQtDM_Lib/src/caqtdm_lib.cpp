@@ -572,6 +572,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
     controlsInterfaces = interfaces;
     pepPrint = pepprint;
     firstResize = true;
+    allowResize = true;
     loopTimer = 0;
     prcFile = false;
 
@@ -10786,7 +10787,11 @@ void CaQtDM_Lib::resizeEvent ( QResizeEvent * event )
             QVariant allowResizeVars = main->centralWidget()->property("allowResize");
             if(!allowResizeVars.isNull()) {
                 if(allowResizeVars.canConvert<bool>())  {
-                    if(!allowResizeVars.toBool()) return;
+                    if(!allowResizeVars.toBool()) {
+                        CartesianPlotsVerticalAlign();
+                        StripPlotsVerticalAlign();
+                        return;
+                    }
                 }
             }
         }
@@ -10798,6 +10803,9 @@ void CaQtDM_Lib::resizeEvent ( QResizeEvent * event )
 
     if(!allowResize) {
         if(!prcFile) main->setFixedSize(myWidget->size());
+        // sync groups have to be aligned also without resizing
+        CartesianPlotsVerticalAlign();
+        StripPlotsVerticalAlign();
         return;
     }
 

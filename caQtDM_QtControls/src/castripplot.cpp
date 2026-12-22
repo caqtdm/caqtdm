@@ -429,20 +429,28 @@ void caStripPlot::setTicksResizeFactor(float factX, float factY)
     ResizeFactorY = factY;
 }
 
+// replace the left scale draw, but keep the extent set for the sync group
+void caStripPlot::setYLeftScaleDraw(QwtScaleDraw *scaleDraw)
+{
+    const QwtScaleDraw *old = axisScaleDraw(QwtPlot::yLeft);
+    if(old != (QwtScaleDraw *) Q_NULLPTR) scaleDraw->setMinimumExtent(old->minimumExtent());
+    setAxisScaleDraw(QwtPlot::yLeft, scaleDraw);
+}
+
 void caStripPlot::setYaxisType(yAxisType s)
 {
     thisYaxisType = s;
     if(s == log10) {
 #if QWT_VERSION < 0x060100
         setAxisScaleEngine(QwtPlot::yLeft, new QwtLog10ScaleEngine);
-        setAxisScaleDraw(QwtPlot::yLeft, new PlotScaleDraw());
+        setYLeftScaleDraw(new PlotScaleDraw());
 #else
         // Leaves default parameter IsLinear = true, doesn't matter though because we don't want any conversion so far.
-        setAxisScaleDraw(QwtPlot::yLeft, new PlotScaleDraw());
+        setYLeftScaleDraw(new PlotScaleDraw());
         setAxisScaleEngine(QwtPlot::yLeft, new QwtLogScaleEngine());
 #endif
     } else {
-        setAxisScaleDraw(QwtPlot::yLeft, new PlotScaleDraw());
+        setYLeftScaleDraw(new PlotScaleDraw());
         setAxisScaleEngine(QwtPlot::yLeft, new QwtLinearScaleEngine());
     }
 
@@ -1098,7 +1106,7 @@ void caStripPlot::TimeOut()
         }
         if(thisYaxisType == linear){
             setAxisScaleEngine(yLeft, new PlotLinearScaleEngine());
-            setAxisScaleDraw(yLeft, new PlotScaleDraw);
+            setYLeftScaleDraw(new PlotScaleDraw);
         }
     }
 

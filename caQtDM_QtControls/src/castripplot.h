@@ -515,6 +515,7 @@ private:
     void defineXaxis(units unit, double period);
     void RescaleCurves(int width, units unit, double period);
     void RescaleAxis();
+    void setYLeftScaleDraw(QwtScaleDraw *scaleDraw);
     void TimersStart();
     void selectYAxis(quint8 newYAxisIndex);
     void remapCurve(double newMin, double newMax, quint8 curvIndex, bool isNewLog);
