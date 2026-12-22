@@ -897,11 +897,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
     if(allCarts.count() > 0) {
         foreach(caCartesianPlot* widget, allCarts) {
             if( widget->getXaxisSyncGroup() != 0) {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-                cartesianList.insertMulti(widget->getXaxisSyncGroup(), widget);
-#else
                 cartesianList.insert(widget->getXaxisSyncGroup(), widget);
-#endif
                 if(!cartesianGroupList.contains(widget->getXaxisSyncGroup())) cartesianGroupList.append(widget->getXaxisSyncGroup());
             }
         }
@@ -912,11 +908,7 @@ CaQtDM_Lib::CaQtDM_Lib(QWidget *parent, QString filename, QString macro, MutexKn
     if(allStrips.count() > 0) {
         foreach(caStripPlot* widget, allStrips) {
             if( widget->getXaxisSyncGroup() != 0) {
-#if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
-                stripList.insertMulti(widget->getXaxisSyncGroup(), widget);
-#else
                 stripList.insert(widget->getXaxisSyncGroup(), widget);
-#endif
                 if(!stripGroupList.contains(widget->getXaxisSyncGroup())) stripGroupList.append(widget->getXaxisSyncGroup());
             }
         }
@@ -11039,7 +11031,7 @@ void CaQtDM_Lib::CartesianPlotsVerticalAlign()
        int maxExtent = 0;
 
        // get for this group the maximum extent of scale (probably does not work with autoscale)
-       QMap<int,caCartesianPlot* >::iterator i = cartesianList.find(group);
+       QMultiMap<int,caCartesianPlot* >::iterator i = cartesianList.find(group);
        while (i != cartesianList.end() && i.key() == group) {
            QwtScaleWidget *scaleWidget = i.value()->axisWidget(QwtPlot::yLeft);
            QwtScaleDraw *sd = scaleWidget->scaleDraw();
@@ -11073,7 +11065,7 @@ void CaQtDM_Lib::StripPlotsVerticalAlign()
        int maxExtent = 0;
 
        // get for this group the maximum extent of scale (probably does not work with autoscale)
-       QMap<int,caStripPlot* >::iterator i = stripList.find(group);
+       QMultiMap<int,caStripPlot* >::iterator i = stripList.find(group);
        while (i != stripList.end() && i.key() == group) {
            QwtScaleWidget *scaleWidget = i.value()->axisWidget(QwtPlot::yLeft);
            QwtScaleDraw *sd = scaleWidget->scaleDraw();

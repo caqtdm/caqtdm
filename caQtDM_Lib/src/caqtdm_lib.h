@@ -524,10 +524,10 @@ public:
 
     QFileSystemWatcher *watcher;
 
-    QMap<int, caCartesianPlot*> cartesianList;  // list of cartesianplots with key group
+    QMultiMap<int, caCartesianPlot*> cartesianList;  // list of cartesianplots with key group
     QList<int> cartesianGroupList;              // group numbers found
 
-    QMap<int, caStripPlot*> stripList;          // list of stripplots with key group
+    QMultiMap<int, caStripPlot*> stripList;          // list of stripplots with key group
     QList<int> stripGroupList;                  // group numbers found
 
     bool hasCommonParent(QObject *origin, QObject *target);
